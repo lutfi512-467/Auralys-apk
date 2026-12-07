@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aulys</title>
+<style>html,body{height:100%;margin:0;background:#000;color:#eee;font-family:sans-serif;display:flex;align-items:center;justify-content:center;text-align:center}</style>
+</head><body><div id="s">Menyalakan server…</div>
+<script>
+var base='http://127.0.0.1:3100', n=0;
+
+// Mode latar belakang: layanan foreground + notifikasi supaya musik & server Node tidak dimatikan Android.
+function bg(){
+  try{
+    var BM=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.BackgroundMode;
+    if(!BM) return Promise.resolve();
+    var p=Promise.resolve();
+    if(BM.requestNotificationsPermission) p=p.then(function(){return BM.requestNotificationsPermission();}).catch(function(){});
+    if(BM.setSettings) p=p.then(function(){return BM.setSettings({title:'Aulys',text:'Memutar musik',channelName:'Aulys',channelDescription:'Pemutar musik Aulys'});}).catch(function(){});
+    return p.then(function(){return BM.enable();}).catch(function(){});
+  }catch(e){return Promise.resolve();}
+}
+
+function tick(){
+  n++;
+  fetch(base+'/yt/health',{cache:'no-store'}).then(function(r){
+    if(r.ok) location.replace(base+'/'); else retry();
+  }).catch(retry);
+}
+function retry(){
+  if(n>60){document.getElementById('s').textContent='Server tidak mau nyala. Tutup lalu buka ulang aplikasinya.';return;}
+  setTimeout(tick,500);
+}
+
+// jangan menunggu mode latar lebih dari 5 detik
+Promise.race([bg(),new Promise(function(r){setTimeout(r,5000);})]).then(tick);
+</script></body></html>
